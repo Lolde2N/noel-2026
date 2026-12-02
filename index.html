@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noël : à qui est ce cadeau ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --nuit:#0f2a24; --nuit2:#1c4a3d; --neige:#f7f4ee; --canneberge:#b5242f;
+  --epice:#b9722e; --or:#e8c16a; --encre:#2a1a14;
+  --titre:"Mountains of Christmas","Segoe Print","Comic Sans MS",cursive;
+  --texte:"Nunito","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--texte); color:var(--neige); line-height:1.55;
+  background:linear-gradient(180deg,#0a1c18 0%,var(--nuit) 45%,var(--nuit2) 100%) fixed;
+  min-height:100vh; position:relative; overflow-x:hidden;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+@media (prefers-reduced-motion:reduce){.flake{animation:none;top:calc(var(--y)*1%)}}
+
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:28px 18px 230px}
+h1,h2{font-family:var(--titre);font-weight:700;line-height:1.1;margin:0 0 .4em;color:var(--or)}
+h1{font-size:clamp(2.3rem,9vw,3.2rem);text-align:center}
+h2{font-size:1.7rem}
+.carte{
+  background:var(--neige); color:var(--encre); border-radius:22px; padding:22px 22px 24px;
+  border:3px dashed var(--canneberge); outline:6px solid var(--neige); outline-offset:-12px;
+  box-shadow:0 14px 34px rgba(0,0,0,.35); margin-top:18px;
+}
+.carte h2{color:var(--canneberge)}
+.intro{text-align:center;margin:6px 0 0;font-size:1.05rem}
+ol.etapes{list-style:none;counter-reset:e;padding:0;margin:14px 0 0}
+ol.etapes li{counter-increment:e;display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+ol.etapes li::before{
+  content:counter(e); flex:none; width:34px; height:34px; border-radius:50%;
+  background:var(--canneberge); color:#fff; font-family:var(--titre); font-size:1.3rem;
+  display:grid; place-items:center; margin-top:1px;
+}
+.devinette{font-family:var(--titre);font-size:clamp(1.7rem,7vw,2.2rem);line-height:1.2;color:var(--encre);margin:6px 0 18px}
+.indice{margin:0 0 6px;color:#6b4a3a;font-size:.95rem}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choix button{
+  font:700 1.05rem var(--texte); padding:13px 8px; border-radius:14px; cursor:pointer;
+  background:var(--epice); color:#fff; border:0; box-shadow:0 4px 0 #7d4a1a;
+  transition:transform .12s, box-shadow .12s, background .12s;
+}
+.choix button:hover:not(:disabled){transform:translateY(-2px)}
+.choix button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #7d4a1a}
+.choix button:focus-visible,.bouton:focus-visible,input:focus-visible{outline:3px solid var(--canneberge);outline-offset:3px}
+.choix button:disabled{cursor:default;box-shadow:none;background:#cdb9a6;color:#fff}
+.choix button.juste{background:#2f8a4f;box-shadow:none}
+.choix button.faux{background:var(--canneberge);box-shadow:none}
+.resultat{margin-top:20px;text-align:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.resultat .verdict{font-size:1.1rem;margin:0}
+.resultat .nom{font-family:var(--titre);font-size:clamp(2.6rem,13vw,4rem);color:var(--canneberge);line-height:1.05;margin:4px 0}
+.resultat .petit{margin:0;color:#6b4a3a}
+.bouton{display:inline-block;margin-top:16px;padding:11px 20px;border-radius:12px;background:var(--canneberge);color:#fff;font:700 1rem var(--texte);text-decoration:none;border:0;cursor:pointer}
+label{font-weight:700;display:block;margin:12px 0 6px}
+input{width:100%;font:1rem var(--texte);padding:10px 12px;border-radius:10px;border:2px solid #cdb9a6}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:18px}
+.qr{background:var(--neige);color:var(--encre);border-radius:14px;padding:14px;text-align:center;break-inside:avoid}
+.qr div.img{display:grid;place-items:center;min-height:160px}
+.qr strong{display:block;margin-top:8px}
+.qr small{display:block;word-break:break-all;color:#6b4a3a;font-size:.72rem}
+
+/* Décor : sapins, pain d'épices, neige au sol */
+.scene{position:fixed;left:0;right:0;bottom:0;height:200px;z-index:0;pointer-events:none}
+.scene svg{position:absolute;bottom:0}
+.sol{position:absolute;left:-5%;right:-5%;bottom:-40px;height:90px;background:var(--neige);border-radius:50% 50% 0 0/100% 100% 0 0}
+.sapin-g{left:2%;width:130px}.sapin-d{right:3%;width:96px}
+.pain{left:50%;width:78px;margin-left:-39px;bottom:8px}
+@media (max-width:420px){.sapin-g{width:96px}.sapin-d{width:72px}.pain{width:60px;margin-left:-30px}}
+@media print{
+  body{background:#fff;color:#000}#snow,.scene,.noprint{display:none}
+  main{padding:0}h1{color:#b5242f}.grille{gap:10px}
+}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<div class="scene" aria-hidden="true">
+  <div class="sol"></div>
+  <!-- grand sapin -->
+  <svg class="sapin-g" viewBox="0 0 120 170">
+    <rect x="52" y="140" width="16" height="30" fill="#6b3f1d"/>
+    <polygon points="60,18 98,70 22,70" fill="#1f7a4a"/>
+    <polygon points="60,44 106,104 14,104" fill="#23895a"/>
+    <polygon points="60,76 112,144 8,144" fill="#2a9a66"/>
+    <polygon points="60,6 64,16 75,16 66,22 70,33 60,26 50,33 54,22 45,16 56,16" fill="#e8c16a"/>
+    <circle cx="48" cy="62" r="4" fill="#b5242f"/><circle cx="72" cy="90" r="4" fill="#e8c16a"/>
+    <circle cx="40" cy="116" r="4.5" fill="#b5242f"/><circle cx="82" cy="124" r="4.5" fill="#f7f4ee"/>
+    <circle cx="62" cy="106" r="3.5" fill="#e8c16a"/>
+    <path d="M22 70q38 12 76 0" stroke="#f7f4ee" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+  </svg>
+  <!-- petit sapin -->
+  <svg class="sapin-d" viewBox="0 0 120 170">
+    <rect x="52" y="140" width="16" height="30" fill="#6b3f1d"/>
+    <polygon points="60,18 98,70 22,70" fill="#1f7a4a"/>
+    <polygon points="60,44 106,104 14,104" fill="#23895a"/>
+    <polygon points="60,76 112,144 8,144" fill="#2a9a66"/>
+    <circle cx="52" cy="64" r="5" fill="#e8c16a"/><circle cx="70" cy="98" r="5" fill="#b5242f"/>
+    <circle cx="44" cy="126" r="5" fill="#f7f4ee"/>
+  </svg>
+  <!-- bonhomme en pain d'épices -->
+  <svg class="pain" viewBox="0 0 100 120">
+    <g fill="#b9722e" stroke="#8a5220" stroke-width="2">
+      <circle cx="50" cy="22" r="17"/>
+      <rect x="32" y="38" width="36" height="42" rx="14"/>
+      <rect x="6" y="40" width="34" height="14" rx="7"/><rect x="60" y="40" width="34" height="14" rx="7"/>
+      <rect x="30" y="72" width="16" height="40" rx="8"/><rect x="54" y="72" width="16" height="40" rx="8"/>
+    </g>
+    <circle cx="44" cy="19" r="2.4" fill="#f7f4ee"/><circle cx="56" cy="19" r="2.4" fill="#f7f4ee"/>
+    <path d="M42 27q8 7 16 0" stroke="#f7f4ee" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="50" cy="52" r="3" fill="#b5242f"/><circle cx="50" cy="64" r="3" fill="#b5242f"/>
+    <path d="M10 47h8M82 47h8M34 108h8M58 108h8" stroke="#f7f4ee" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<main id="app"></main>
+
+<script>
+/* ---------- Les cadeaux ----------
+   Chaque cadeau a un code discret (pour ne pas deviner le prénom dans l'adresse),
+   l'énigme à afficher et le prénom du propriétaire (= la bonne réponse). */
+var CADEAUX = {
+  x7k2: { nom: "Lyam",     enigme: "Qui est né le 10 novembre 2026 ?" },
+  p4m9: { nom: "Clément",  enigme: "Qui a pour passion les trains ?" },
+  r8w3: { nom: "Thibault", enigme: "Qui joue aux échecs et à la belote ?" },
+  q2z6: { nom: "Matthias", enigme: "Qui raffole des Kit Kat Balls ?" },
+  t5v1: { nom: "Thomas",   enigme: "Qui a fait Ferrandi ?" },
+  n9c4: { nom: "Juliette", enigme: "Qui possède 214 000 abonnés sur YouTube ?" },
+  h3d8: { nom: "Djamila",  enigme: "Qui est formatrice cuisine pour des réfugiés ?" },
+  b6y7: { nom: "Laurent",  enigme: "Qui est surnommé la pieuvre ?" }
+};
+
+var app = document.getElementById("app");
+var params = new URLSearchParams(location.search);
+
+function melanger(tab){
+  var t = tab.slice();
+  for (var i = t.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var x = t[i]; t[i] = t[j]; t[j] = x;
+  }
+  return t;
+}
+
+/* ---------- Neige ---------- */
+(function(){
+  var neige = document.getElementById("snow");
+  for (var i = 0; i < 44; i++) {
+    var f = document.createElement("i");
+    var taille = 3 + Math.random() * 6;
+    f.className = "flake";
+    f.style.cssText = "left:" + (Math.random() * 100) + "%;width:" + taille + "px;height:" + taille +
+      "px;animation-duration:" + (7 + Math.random() * 9) + "s;animation-delay:-" + (Math.random() * 14) +
+      "s;--dx:" + ((Math.random() * 80) - 40) + "px;--y:" + (Math.random() * 100);
+    neige.appendChild(f);
+  }
+})();
+
+/* ---------- Page d'accueil ---------- */
+function accueil(){
+  app.innerHTML =
+    '<h1>Noël : à qui est ce cadeau ?</h1>' +
+    '<p class="intro">Chaque cadeau cache une énigme. Sauras-tu retrouver son propriétaire ?</p>' +
+    '<section class="carte">' +
+      '<h2>Comment ça marche</h2>' +
+      '<ol class="etapes">' +
+        '<li><span>Repère un cadeau avec un QR code collé dessus.</span></li>' +
+        '<li><span>Scanne le QR code avec l’appareil photo de ton téléphone.</span></li>' +
+        '<li><span>Lis l’énigme : elle décrit la personne à qui le cadeau est destiné.</span></li>' +
+        '<li><span>Touche le prénom que tu penses être le bon.</span></li>' +
+        '<li><span>Découvre le résultat, puis apporte le cadeau à son propriétaire !</span></li>' +
+      '</ol>' +
+    '</section>';
+}
+
+/* ---------- Page énigme ---------- */
+function enigme(code){
+  var cadeau = CADEAUX[code];
+  var prenoms = melanger(Object.keys(CADEAUX).map(function(k){ return CADEAUX[k].nom; }));
+
+  app.innerHTML =
+    '<h1>Un cadeau à retrouver</h1>' +
+    '<section class="carte">' +
+      '<p class="indice">Voici l’énigme de ce cadeau :</p>' +
+      '<p class="devinette"></p>' +
+      '<div class="choix" role="group" aria-label="Choisis un prénom"></div>' +
+      '<div class="resultat" aria-live="polite"></div>' +
+    '</section>';
+
+  app.querySelector(".devinette").textContent = cadeau.enigme;
+  var zone = app.querySelector(".choix");
+  var resultat = app.querySelector(".resultat");
+
+  prenoms.forEach(function(prenom){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = prenom;
+    b.addEventListener("click", function(){ repondre(b, prenom); });
+    zone.appendChild(b);
+  });
+
+  function repondre(bouton, choix){
+    var bon = choix === cadeau.nom;
+    Array.prototype.forEach.call(zone.children, function(b){
+      b.disabled = true;
+      if (b.textContent === cadeau.nom) b.classList.add("juste");
+    });
+    if (!bon) bouton.classList.add("faux");
+
+    resultat.innerHTML = bon
+      ? '<p class="verdict">Bravo, c’est la bonne réponse ! 🎉</p>' +
+        '<p class="nom"></p><p class="petit">Ce cadeau est pour toi, ou pour la personne que tu viens de trouver.</p>'
+      : '<p class="verdict">Raté ! La bonne réponse était <strong></strong>.</p>' +
+        '<p class="nom"></p><p class="petit">Voilà à qui appartient ce cadeau.</p>';
+    resultat.querySelector(".nom").textContent = cadeau.nom;
+    var fort = resultat.querySelector("strong");
+    if (fort) fort.textContent = cadeau.nom;
+  }
+}
+
+/* ---------- Code inconnu ---------- */
+function inconnu(){
+  app.innerHTML =
+    '<h1>Oups…</h1><section class="carte"><h2>Ce QR code est inconnu</h2>' +
+    '<p>Il ne correspond à aucun cadeau. Essaie de scanner un autre QR code.</p>' +
+    '<a class="bouton" href="' + location.pathname + '">Voir les étapes</a></section>';
+}
+
+/* ---------- Page organisateur (?admin) : génère les QR codes ---------- */
+function admin(){
+  var base = location.href.split("?")[0].split("#")[0];
+  app.innerHTML =
+    '<h1>QR codes à imprimer</h1>' +
+    '<section class="carte noprint">' +
+      '<h2>Adresse du site</h2>' +
+      '<p>Mets ici l’adresse en ligne de cette page (sans rien après <code>.html</code>), puis génère les QR codes.</p>' +
+      '<label for="base">Adresse de la page</label><input id="base" type="url" inputmode="url">' +
+      '<button class="bouton" id="gen" type="button">Générer les QR codes</button>' +
+    '</section>' +
+    '<div class="grille" id="grille"></div>';
+
+  var champ = document.getElementById("base");
+  champ.value = base;
+
+  function generer(){
+    var url0 = champ.value.trim().split("?")[0];
+    var grille = document.getElementById("grille");
+    grille.innerHTML = "";
+    Object.keys(CADEAUX).forEach(function(code){
+      var lien = url0 + "?c=" + code;
+      var carte = document.createElement("div");
+      carte.className = "qr";
+      var img = document.createElement("div");
+      img.className = "img";
+      carte.appendChild(img);
+      var nom = document.createElement("strong");
+      nom.textContent = "Cadeau de " + CADEAUX[code].nom;
+      var petit = document.createElement("small");
+      petit.textContent = lien;
+      carte.appendChild(nom);
+      carte.appendChild(petit);
+      grille.appendChild(carte);
+      if (typeof QRCode !== "undefined") {
+        new QRCode(img, { text: lien, width: 160, height: 160 });
+      } else {
+        img.textContent = "QR code indisponible (connexion nécessaire)";
+      }
+    });
+  }
+  document.getElementById("gen").addEventListener("click", generer);
+  generer();
+}
+
+/* ---------- Aiguillage ---------- */
+if (params.has("admin")) admin();
+else if (params.has("c")) { CADEAUX[params.get("c")] ? enigme(params.get("c")) : inconnu(); }
+else accueil();
+</script>
+</body>
+</html>
